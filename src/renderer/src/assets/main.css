@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@source "../../**/*";
+
 @theme {
   /* You can add custom theme properties here */
 }

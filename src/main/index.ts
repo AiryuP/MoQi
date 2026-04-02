@@ -4,6 +4,7 @@ import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 
 function createWindow(): void {
+  nativeTheme.themeSource = 'system'
   // 强制设置 Electron 层面为暗色主题，这会使系统级弹窗和 prefers-color-scheme 均响应为 dark
   // nativeTheme.themeSource = 'dark'
 
@@ -12,6 +13,7 @@ function createWindow(): void {
     width: 900,
     height: 670,
     show: false,
+    frame: false,
     backgroundColor: '#111827', // 与 Tailwind 的 bg-gray-900 保持一致，防止白屏闪烁
     autoHideMenuBar: true,
     ...(process.platform === 'linux' ? { icon } : {}),
@@ -55,6 +57,28 @@ app.whenReady().then(() => {
 
   // IPC test
   ipcMain.on('ping', () => console.log('pong'))
+  ipcMain.handle('window:minimize', (event) => {
+    const target = BrowserWindow.fromWebContents(event.sender)
+    target?.minimize()
+  })
+  ipcMain.handle('window:toggle-maximize', (event) => {
+    const target = BrowserWindow.fromWebContents(event.sender)
+    if (!target) return false
+    if (target.isMaximized()) {
+      target.unmaximize()
+      return false
+    }
+    target.maximize()
+    return true
+  })
+  ipcMain.handle('window:close', (event) => {
+    const target = BrowserWindow.fromWebContents(event.sender)
+    target?.close()
+  })
+  ipcMain.handle('window:is-maximized', (event) => {
+    const target = BrowserWindow.fromWebContents(event.sender)
+    return target?.isMaximized() ?? false
+  })
 
   createWindow()
 
